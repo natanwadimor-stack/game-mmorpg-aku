@@ -1,141 +1,52 @@
-const express = require('express');
-const app = express();
-const http = require('http').createServer(app);
-const { Server } = require('socket.io');
-const io = new Server(http);
-
+const express=require('express');const app=express();const http=require('http').createServer(app);const {Server}=require('socket.io');const io=new Server(http);
 app.use(express.static(__dirname));
-
-let players = {};
-let chat = [];
-let spawns = [{x:1200, y:650, name:'Desa Dawn'}];
-let npcs = [
-  {x:1250, y:600, name:'Kepala Desa', msg:'Selamat datang di Desa Dawn!'},
-  {x:1100, y:700, name:'Penyembuh', msg:'Butuh heal? Tekan Q'},
-  {x:1350, y:700, name:'Penjaga Toko', msg:'Mau beli pedang?'}
-];
-let boss = {x:1800, y:300, hp:5000, maxHp:5000, name:'Dark Dragon', atk:40};
-
-let monsterTypes = [
-  {name:'Slime', hp:50, atk:8},
-  {name:'Goblin', hp:80, atk:12},
-  {name:'Wolf', hp:100, atk:15},
-  {name:'Orc', hp:150, atk:20}
-];
-let monsters = [];
-for(let i=0;i<20;i++){
-  let t = monsterTypes[i % monsterTypes.length];
-  monsters.push({
-    id:i,
-    x:400 + Math.random()*1600,
-    y:300 + Math.random()*1000,
-    hp:t.hp, maxHp:t.hp,
-    name:t.name, atk:t.atk
-  });
+const W=50,H=34;
+let players={},chat=[];
+// BUAT DUNIA
+let world=[];
+for(let y=0;y<H;y++){
+ let row=[];
+ for(let x=0;x<W;x++){
+  let t='grass';
+  if(y>20) t='dirt';
+  if(y>26) t='stone';
+  if(Math.random()<0.02) t='diamond';
+  if(x>42&&y>10&&y<16) t='water';
+  if(x<4) t='sand';
+  row.push(t);
+ }
+ world.push(row);
 }
-
-function broadcast(){
-  io.emit('update', {players, monsters, boss, npcs, spawns, chat});
-}
-// ANTI LAG: kirim update 20x per detik, bukan tiap move
-setInterval(broadcast, 50);
-
-io.on('connection', socket => {
-  socket.on('join', data => {
-    players[socket.id] = {
-      id: socket.id,
-      name: data.name || 'Player',
-      charClass: data.charClass || 'Knight',
-      weapon: data.weapon || '⚔️',
-      x:1200, y:650,
-      hp:300, maxHp:300,
-      level:1, exp:0, expNext:100,
-      atk:25, quest:0
-    };
-    chat.push('🟢 ' + players[socket.id].name + ' masuk Desa Dawn');
-    if(chat.length>30) chat.shift();
-    broadcast();
-  });
-
-  socket.on('move', data => {
-    let p = players[socket.id];
-    if(p){ p.x = data.x; p.y = data.y; }
-    // TIDAK broadcast di sini biar nggak nge-lag, biarin interval 50ms yang kirim
-  });
-
-  socket.on('attack', () => {
-    let p = players[socket.id];
-    if(!p) return;
-    monsters.forEach(m => {
-      if(Math.hypot(p.x-m.x, p.y-m.y) < 120){
-        m.hp -= p.atk;
-        if(m.hp <= 0){
-          p.exp += 30;
-          if(p.quest < 3) p.quest++;
-          if(p.exp >= p.expNext){
-            p.level++; p.exp = 0; p.expNext += 50;
-            p.maxHp += 50; p.hp = p.maxHp; p.atk += 5;
-          }
-          let t = monsterTypes.find(x=>x.name==m.name) || monsterTypes[0];
-          m.hp = t.hp; m.maxHp = t.hp;
-          m.x = 400 + Math.random()*1600;
-          m.y = 300 + Math.random()*1000;
-        }
-      }
-    });
-    if(Math.hypot(p.x-boss.x, p.y-boss.y) < 160){
-      boss.hp -= p.atk * 2;
-      if(boss.hp <= 0){ boss.hp = boss.maxHp; chat.push('🎉 ' + p.name + ' membunuh Dark Dragon!'); }
-    }
-    broadcast();
-  });
-
-  socket.on('skill', type => {
-    let p = players[socket.id];
-    if(!p) return;
-    if(type == 'heal'){
-      p.hp = Math.min(p.maxHp, p.hp + 150);
-    }
-    if(type == 'fire'){
-      monsters.forEach(m => {
-        if(Math.hypot(p.x-m.x, p.y-m.y) < 220) m.hp -= 50;
-      });
-      if(Math.hypot(p.x-boss.x, p.y-boss.y) < 250) boss.hp -= 80;
-    }
-    if(type == 'dash'){
-      p.x += 80;
-    }
-    broadcast();
-  });
-
-  socket.on('chat', msg => {
-    let p = players[socket.id];
-    if(p && msg){
-      chat.push(p.name + ': ' + msg);
-      if(chat.length>30) chat.shift();
-      broadcast();
-    }
-  });
-
-  socket.on('createSpawn', data => {
-    spawns.push(data);
-    broadcast();
-  });
-
-  socket.on('teleport', data => {
-    let p = players[socket.id];
-    if(p){ p.x = data.x; p.y = data.y; broadcast(); }
-  });
-
-  socket.on('disconnect', () => {
-    if(players[socket.id]){
-      chat.push('🔴 ' + players[socket.id].name + ' keluar');
-      delete players[socket.id];
-      broadcast();
-    }
-  });
+// TARUH POHON + RUMAH CONTOH
+function tree(x,y){world[y][x]='wood';world[y-1][x]='wood';world[y-2][x]='leaves';world[y-2][x-1]='leaves';world[y-2][x+1]='leaves';world[y-3][x]='leaves';}
+tree(10,18);tree(15,18);tree(22,18);tree(30,18);tree(35,18);
+for(let x=18;x<24;x++){world[14][x]='plank';world[15][x]='plank';world[16][x]='plank';}
+world[14][20]='air';world[15][20]='air';
+let colors=['#2563eb','#dc2626','#16a34a','#9333ea','#f97316','#0ea5e9'];
+function broadcast(){io.emit('update',{players,world,chat});}
+setInterval(broadcast,50);
+io.on('connection',s=>{
+ s.on('join',d=>{
+   players[s.id]={id:s.id,name:d.name||'Player',x:1200,y:800,hp:20,maxHp:20,hunger:100,level:1,color:colors[Object.keys(players).length%colors.length],moving:false};
+   chat.push('🟢 '+players[s.id].name+' masuk DawnCraft');broadcast();
+ });
+ s.on('move',d=>{if(players[s.id]){players[s.id].x=d.x;players[s.id].y=d.y;players[s.id].moving=d.moving;}});
+ s.on('mine',d=>{
+   if(world[d.y]&&world[d.y][d.x]!==undefined){
+     world[d.y][d.x]='air';
+     io.emit('blockChange',{x:d.x,y:d.y,type:'air'});
+     s.emit('giveBlock',{type:d.type});
+     broadcast();
+   }
+ });
+ s.on('place',d=>{
+   if(world[d.y]&&world[d.y][d.x]!==undefined){
+     world[d.y][d.x]=d.type;
+     io.emit('blockChange',{x:d.x,y:d.y,type:d.type});
+     broadcast();
+   }
+ });
+ s.on('chat',m=>{if(players[s.id]){chat.push(players[s.id].name+': '+m);if(chat.length>30)chat.shift();broadcast();}});
+ s.on('disconnect',()=>{if(players[s.id]){chat.push('🔴 '+players[s.id].name+' keluar');delete players[s.id];broadcast();}});
 });
-
-http.listen(process.env.PORT || 3000, () => {
-  console.log('Server Desa Dawn jalan di port ' + (process.env.PORT || 3000));
-});
+http.listen(process.env.PORT||3000,()=>console.log('DawnCraft jalan'));
