@@ -1,151 +1,95 @@
-<!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MMORPG HD</title>
-<script src="/socket.io/socket.io.js"></script>
-<style>
-body{margin:0;overflow:hidden;background:#000;font-family:Arial;color:white}
-canvas{display:block}
-.panel{position:absolute;background:rgba(0,0,0,.75);border:2px solid gold;border-radius:14px;padding:10px;backdrop-filter:blur(4px)}
-#hud{top:10px;left:10px;width:220px}
-#bossHud{top:10px;left:50%;transform:translateX(-50%);width:420px;text-align:center}
-.bar{height:16px;background:#1f2937;border-radius:10px;overflow:hidden;border:1px solid #fff3}
-.fill{height:100%;transition:.2s}
-#settingHud{top:10px;right:10px}
-button{background:linear-gradient(#facc15,#eab308);border:none;padding:9px 16px;border-radius:10px;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 #854d0e}
-button:active{transform:translateY(3px);box-shadow:none}
-input,select{padding:9px;border-radius:10px;margin:5px 0;width:190px;border:none}
-#login{position:absolute;inset:0;background:radial-gradient(circle,#1e3a8a,#000);display:flex;align-items:center;justify-content:center;z-index:20}
-#login div{background:rgba(15,23,42,.95);padding:28px;border-radius:20px;text-align:center;border:3px solid gold;box-shadow:0 0 40px gold}
-#atkBtn{position:absolute;bottom:25px;right:25px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,#ef4444,#991b1b);color:white;font-size:20px;border:3px solid white}
-#joy{position:absolute;bottom:20px;left:20px;width:120px;height:120px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.5);border-radius:50%}
-#joyBtn{position:absolute;bottom:40px;left:40px;width:80px;height:80px;background:rgba(255,255,255,.4);border-radius:50%}
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MMORPG HD - Bebas Kelana</title><script src="/socket.io/socket.io.js"></script><style>
+body{margin:0;overflow:hidden;background:#14532d;font-family:Arial;color:white}canvas{display:block}
+.panel{position:absolute;background:rgba(0,0,0,.8);border:2px solid gold;border-radius:14px;padding:10px;z-index:5}
+#hud{top:10px;left:10px;width:230px}#bossHud{top:10px;left:50%;transform:translateX(-50%);width:400px;text-align:center}
+.bar{height:16px;background:#1f2937;border-radius:10px;overflow:hidden;margin:4px 0}.fill{height:100%}
+#settingHud{top:10px;right:10px}#chat{bottom:120px;left:10px;width:300px;max-height:120px;overflow:hidden}
+button{background:#facc15;border:none;padding:8px 12px;border-radius:10px;font-weight:bold;cursor:pointer;margin:2px}
+input,select{padding:8px;border-radius:8px;margin:4px 0;width:180px}
+#login{position:absolute;inset:0;background:radial-gradient(circle,#312e81,#000);display:flex;align-items:center;justify-content:center;z-index:20}
+#login div{background:#0f172a;padding:25px;border-radius:20px;text-align:center;border:3px solid gold}
+#atkBtn{position:absolute;bottom:25px;right:25px;width:95px;height:95px;border-radius:50%;background:red;color:white;z-index:6;border:3px solid white}
+.skillBtn{position:absolute;right:135px;width:60px;height:60px;border-radius:50%;z-index:6;color:white;font-size:20px}
+#joy{position:absolute;bottom:20px;left:20px;width:120px;height:120px;background:rgba(255,255,255,.15);border-radius:50%;z-index:5}
+#joyBtn{position:absolute;bottom:40px;left:40px;width:80px;height:80px;background:rgba(255,255,255,.4);border-radius:50%;z-index:6}
 </style></head><body>
+<div id="login"><div><h1 style="color:gold">⚔️ MMORPG HD ⚔️</h1><div style="font-size:50px">🧑‍🎤⚔️🐉</div>
+<input id="nama" value="Knight" placeholder="Nama"><br>
+<select id="kelas"><option>Knight</option><option>Mage</option><option>Archer</option><option>Assassin</option></select><br>
+<label>Rambut: <input type="color" id="warna" value="#facc15"></label><br>
+<select id="senjata"><option>⚔️</option><option>🔥</option><option>🏹</option><option>🔮</option></select><br>
+<button onclick="mulai()" style="font-size:18px">▶ MAIN - BEBAS KELANA</button></div></div>
 
-<div id="login"><div>
-<h1 style="color:gold;text-shadow:0 0 20px gold">⚔️ MMORPG HD ⚔️</h1>
-<input id="nama" placeholder="Nama Karakter" value="Knight"><br>
-<select id="kelas"><option>Knight 🛡️</option><option>Mage 🔮</option><option>Archer 🏹</option><option>Assassin 🗡️</option></select><br>
-<label>Warna Armor: <input type="color" id="warna" value="#3b82f6" style="width:60px;height:40px"></label><br>
-<select id="senjata"><option>⚔️ Pedang Api</option><option>🔥 Tongkat Api</option><option>🏹 Busur Emas</option><option>🗡️ Belati Bayangan</option></select><br>
-<select id="mount"><option>🐎 Kuda</option><option>🐉 Naga Mini</option><option>🦄 Unicorn</option><option>🚶 Jalan Kaki</option></select><br>
-<button onclick="mulai()" style="font-size:18px">▶ MAIN SEKARANG</button>
-</div></div>
+<div id="hud" class="panel"><b id="infoNama">-</b><div class="bar"><div id="hpBar" class="fill" style="background:#22c55e;width:100%"></div></div><div class="bar"><div id="expBar" class="fill" style="background:#3b82f6;width:0%"></div></div><span id="infoLvl">Lv.1</span> | <span id="infoKill">Kill:0</span><br><small>Skill: Q Heal, E Api, R Dash</small></div>
+<div id="bossHud" class="panel"><b>🐉 DARK DRAGON</b><div class="bar"><div id="bossBar" class="fill" style="background:#ef4444;width:100%"></div></div><span id="bossHp"></span></div>
+<div id="settingHud" class="panel"><b>⚙️ HUD & SPAWN</b><br>Ukuran <input type="range" id="sizeHud" min="70" max="140" value="100" style="width:100px"><br>Opacity <input type="range" id="opHud" min="30" max="100" value="85" style="width:100px"><br><button onclick="buatSpawn()">📍 BUAT SPAWN DISINI</button><br><button onclick="toggleHud('hud')">HP</button><button onclick="toggleHud('bossHud')">BOSS</button><button onclick="toggleHud('settingHud')">SETTING</button></div>
+<div id="chat" class="panel"><b>💬 NPC:</b><div id="chatTxt">Dekati NPC...</div></div>
 
-<div id="hud" class="panel">
-<b id="infoNama">-</b>
-<div class="bar"><div id="hpBar" class="fill" style="background:linear-gradient(90deg,#22c55e,#86efac);width:100%"></div></div>
-<div class="bar"><div id="expBar" class="fill" style="background:linear-gradient(90deg,#3b82f6,#93c5fd);width:0%"></div></div>
-<span id="infoLvl">Lv.1</span> | <span id="infoKill">Kill:0</span><br>
-<span style="font-size:12px">Potion: <span id="potion">5</span> 🧪 [Tekan Q]</span>
-</div>
-
-<div id="bossHud" class="panel"><b style="color:#fca5a5;font-size:18px;text-shadow:0 0 10px red">🐉 DARK DRAGON - BOSS</b><div class="bar" style="height:20px"><div id="bossBar" class="fill" style="background:linear-gradient(90deg,#ef4444,#f97316);width:100%"></div></div><span id="bossHp"></span></div>
-
-<div id="settingHud" class="panel">
-<b>⚙️ SETTING HUD</b><br>
-Ukuran: <input type="range" id="sizeHud" min="70" max="140" value="100" style="width:110px"><br>
-Transparan: <input type="range" id="opHud" min="30" max="100" value="85" style="width:110px"><br>
-<button onclick="toggleHud('hud')">HP</button>
-<button onclick="toggleHud('bossHud')">BOSS</button>
-<button onclick="toggleHud('settingHud')">SETTING</button>
-</div>
-
-<canvas id="game"></canvas>
-<div id="joy"></div><div id="joyBtn"></div>
+<canvas id="game"></canvas><div id="joy"></div><div id="joyBtn"></div>
+<button class="skillBtn" style="bottom:140px;background:#22c55e" onclick="skill('heal')">💚<br>HEAL</button>
+<button class="skillBtn" style="bottom:75px;background:#f97316" onclick="skill('fire')">🔥<br>API</button>
+<button class="skillBtn" style="bottom:10px;background:#3b82f6" onclick="skill('dash')">💨<br>DASH</button>
 <button id="atkBtn">⚔️<br>ATTACK</button>
 
 <script>
-const socket=io(); const canvas=document.getElementById('game'); const ctx=canvas.getContext('2d');
-canvas.width=innerWidth; canvas.height=innerHeight;
-let players={},monsters=[],boss={},me=null,keys={},joyPos={x:0,y:0},cam={x:0,y:0},potion=5,shake=0;
-
-function mulai(){
-  let data={name:document.getElementById('nama').value||'Player',charClass:document.getElementById('kelas').value,skin:document.getElementById('warna').value,weapon:document.getElementById('senjata').value,mount:document.getElementById('mount').value};
-  socket.emit('join',data); document.getElementById('login').style.display='none'; me=data;
-}
-socket.on('update',d=>{players=d.players;monsters=d.monsters;boss=d.boss;
-  let p=players[socket.id]; if(p){me=p;
-    document.getElementById('infoNama').textContent=p.name+' - '+p.charClass;
-    document.getElementById('infoLvl').textContent='Lv.'+p.level+' EXP:'+p.exp+'/'+p.expNext;
-    document.getElementById('infoKill').textContent='Kill:'+p.kills;
-    document.getElementById('hpBar').style.width=(p.hp/p.maxHp*100)+'%';
-    document.getElementById('expBar').style.width=(p.exp/p.expNext*100)+'%';
-    document.getElementById('potion').textContent=potion;
-  }
-  if(boss){document.getElementById('bossBar').style.width=(boss.hp/boss.maxHp*100)+'%';document.getElementById('bossHp').textContent=boss.hp+' / '+boss.maxHp;}
-});
+const socket=io();const canvas=document.getElementById('game');const ctx=canvas.getContext('2d');canvas.width=innerWidth;canvas.height=innerHeight;
+let players={},monsters=[],boss={},npcs=[],spawns=[],keys={},joyPos={x:0,y:0},cam={x:0,y:0};
+function mulai(){let d={name:document.getElementById('nama').value||'Player',charClass:document.getElementById('kelas').value,skin:document.getElementById('warna').value,weapon:document.getElementById('senjata').value};socket.emit('join',d);document.getElementById('login').style.display='none';}
+socket.on('update',d=>{players=d.players;monsters=d.monsters;boss=d.boss;npcs=d.npcs;spawns=d.spawns;let p=players[socket.id];if(p){document.getElementById('infoNama').textContent=p.name+' '+p.weapon;document.getElementById('infoLvl').textContent='Lv.'+p.level+' EXP:'+p.exp+'/'+p.expNext;document.getElementById('infoKill').textContent='Kill:'+p.kills;document.getElementById('hpBar').style.width=(p.hp/p.maxHp*100)+'%';document.getElementById('expBar').style.width=(p.exp/p.expNext*100)+'%';cam.x=p.x-canvas.width/2;cam.y=p.y-canvas.height/2;}if(boss){document.getElementById('bossBar').style.width=(boss.hp/boss.maxHp*100)+'%';document.getElementById('bossHp').textContent=boss.hp+'/'+boss.maxHp;}});
 document.getElementById('sizeHud').oninput=e=>document.getElementById('hud').style.transform=`scale(${e.target.value/100})`;
 document.getElementById('opHud').oninput=e=>document.querySelectorAll('.panel').forEach(el=>el.style.opacity=e.target.value/100);
 function toggleHud(id){let el=document.getElementById(id);el.style.display=el.style.display=='none'?'block':'none';}
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true; if(e.key==' ') socket.emit('attack'); if(e.key.toLowerCase()=='q'&&potion>0){potion--; socket.emit('heal');}});
+function skill(t){socket.emit('skill',t);}
+function buatSpawn(){let p=players[socket.id];if(p){let n=prompt('Nama Spawn kamu?','Spawn '+p.name);socket.emit('createSpawn',{x:p.x,y:p.y,name:n});alert('Spawn dibuat! Klik spawn di map untuk teleport!');}}
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==' ')socket.emit('attack');if(e.key.toLowerCase()=='q')skill('heal');if(e.key.toLowerCase()=='e')skill('fire');if(e.key.toLowerCase()=='r')skill('dash');});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-document.getElementById('atkBtn').onclick=()=>{socket.emit('attack'); shake=8;};
-let joyBtn=document.getElementById('joyBtn');
-joyBtn.addEventListener('touchmove',e=>{let t=e.touches[0]; joyPos.x=(t.clientX-80)/50; joyPos.y=(t.clientY-(innerHeight-80))/50;});
-joyBtn.addEventListener('touchend',()=>{joyPos={x:0,y:0}; joyBtn.style.left='40px'; joyBtn.style.bottom='40px';});
+document.getElementById('atkBtn').onclick=()=>socket.emit('attack');
+let jb=document.getElementById('joyBtn');jb.addEventListener('touchmove',e=>{let t=e.touches[0];joyPos.x=(t.clientX-80)/50;joyPos.y=(t.clientY-(innerHeight-80))/50;});jb.addEventListener('touchend',()=>joyPos={x:0,y:0});
+canvas.addEventListener('click',e=>{let wx=e.clientX+cam.x,wy=e.clientY+cam.y;spawns.forEach(s=>{if(Math.hypot(wx-s.x,wy-s.y)<40)socket.emit('teleport',{x:s.x,y:s.y});});});
 
-function drawMap(){
-  // rumput HD gradient
-  let g=ctx.createLinearGradient(0,0,0,canvas.height); g.addColorStop(0,'#15803d'); g.addColorStop(1,'#14532d'); ctx.fillStyle=g; ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.fillStyle='#16a34a'; for(let i=0;i<canvas.width;i+=80) for(let j=0;j<canvas.height;j+=80) if((i+j)%160==0) ctx.fillRect(i,j,40,40);
-  // danau, jalan, pohon, batu, rumah
-  ctx.fillStyle='#0ea5e9'; ctx.beginPath(); ctx.ellipse(300,200,120,50,0,0,7); ctx.fill(); ctx.fillStyle='#38bdf8'; ctx.beginPath(); ctx.ellipse(300,195,90,35,0,0,7); ctx.fill();
-  ctx.fillStyle='#78716c'; ctx.fillRect(0,canvas.height/2-30,canvas.width,60);
-  ctx.font='42px Arial'; ctx.textAlign='center';
-  for(let i=0;i<25;i++){ ctx.fillText('🌲',(i*170)%canvas.width,(i*130)%canvas.height); ctx.fillText('🌳',(i*220+80)%canvas.width,(i*170+60)%canvas.height); }
-  ctx.font='36px Arial'; ctx.fillText('🏠',200,150); ctx.fillText('🏰',canvas.width-200,180); ctx.fillText('🪨',400,canvas.height-150); ctx.fillText('🌸',600,300);
-}
-
-function drawMonster(m){
-  ctx.save(); ctx.shadowColor='black'; ctx.shadowBlur=15; ctx.shadowOffsetY=8;
-  ctx.font=(m.radius*2.2)+'px Arial'; ctx.textAlign='center';
-  let emoji = m.name.includes('Slime')?'🟢':m.name.includes('Goblin')?'👺':m.name.includes('Wolf')?'🐺':'👹';
-  if(m.name.includes('Slime')) emoji='🟢';
-  ctx.fillText(emoji,m.x,m.y+20);
-  ctx.restore();
-  ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(m.x-32,m.y-m.radius-28,64,10);
-  ctx.fillStyle='#ef4444'; ctx.fillRect(m.x-30,m.y-m.radius-26,60*(m.hp/m.maxHp),6);
-  ctx.fillStyle='white'; ctx.font='bold 13px Arial'; ctx.fillText(m.name,m.x,m.y-m.radius-32);
-}
-
-function drawPlayer(p){
-  // shadow
-  ctx.fillStyle='rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(p.x,p.y+28,26,10,0,0,7); ctx.fill();
-  // mount
-  if(p.mount) {ctx.font='34px Arial'; ctx.textAlign='center'; ctx.fillText(p.mount.split(' ')[0],p.x,p.y+18);}
-  // badan armor HD
-  let grad=ctx.createLinearGradient(p.x-20,p.y-25,p.x+20,p.y+25); grad.addColorStop(0,p.skin); grad.addColorStop(1,'#111827');
-  ctx.fillStyle=grad; ctx.beginPath(); ctx.roundRect(p.x-20,p.y-22,40,48,12); ctx.fill();
-  ctx.strokeStyle='gold'; ctx.lineWidth=2; ctx.stroke();
-  // kepala
-  ctx.font='36px Arial'; ctx.textAlign='center'; ctx.fillText('🧑‍🎤',p.x,p.y-8);
-  // senjata
-  ctx.font='26px Arial'; ctx.fillText(p.weapon.split(' ')[0],p.x+28,p.y+5);
-  // nama + level
-  ctx.fillStyle='rgba(0,0,0,.6)'; let txt=p.name+' Lv.'+p.level; let w=ctx.measureText(txt).width+16;
-  ctx.fillRect(p.x-w/2,p.y-62,w,18);
-  ctx.fillStyle='white'; ctx.font='bold 13px Arial'; ctx.fillText(txt,p.x,p.y-48);
-  // hp bar
-  ctx.fillStyle='#111'; ctx.fillRect(p.x-26,p.y-42,52,7); ctx.fillStyle='#22c55e'; ctx.fillRect(p.x-25,p.y-41,50*(p.hp/p.maxHp),5);
+function drawChibi(x,y,p,isMe){
+ ctx.save();ctx.translate(x,y);
+ // shadow
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,28,24,8,0,0,7);ctx.fill();
+ // kaki lucu
+ ctx.fillStyle='#111827';ctx.fillRect(-14,18,10,14);ctx.fillRect(4,18,10,14);
+ // badan chibi
+ ctx.fillStyle=p.skin||'#3b82f6';ctx.beginPath();ctx.roundRect(-18,-5,36,28,10);ctx.fill();ctx.strokeStyle='gold';ctx.lineWidth=2;ctx.stroke();
+ // kepala gede lucu
+ ctx.font='38px Arial';ctx.textAlign='center';ctx.fillText('😊',0,-8);
+ // topi / rambut
+ ctx.font='20px Arial';ctx.fillText(p.weapon||'⚔️',22,10);
+ // nama
+ ctx.fillStyle='rgba(0,0,0,.7)';let txt=p.name+' Lv.'+(p.level||1);ctx.fillRect(-55,-48,110,18);ctx.fillStyle='white';ctx.font='bold 12px Arial';ctx.fillText(txt,0,-34);
+ ctx.fillStyle='#111';ctx.fillRect(-25,-28,50,6);ctx.fillStyle='#22c55e';ctx.fillRect(-24,-27,48*((p.hp||100)/(p.maxHp||100)),4);
+ ctx.restore();
 }
 
 function draw(){
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  if(shake>0){ctx.save(); ctx.translate(Math.random()*shake-shake/2,Math.random()*shake-shake/2); shake*=0.9;}
-  drawMap();
-  monsters.forEach(drawMonster);
-  if(boss && boss.hp){ ctx.save(); ctx.shadowColor='red'; ctx.shadowBlur=30; ctx.font='130px Arial'; ctx.textAlign='center'; ctx.fillText('🐉',boss.x,boss.y+40); ctx.restore(); }
-  Object.values(players).forEach(drawPlayer);
-  if(shake>0) ctx.restore();
-
-  let p=players[socket.id];
-  if(p && me){
-    let dx=joyPos.x, dy=joyPos.y;
-    if(keys['w']||keys['arrowup']) dy=-1; if(keys['s']||keys['arrowdown']) dy=1; if(keys['a']||keys['arrowleft']) dx=-1; if(keys['d']||keys['arrowright']) dx=1;
-    p.x+=dx*5; p.y+=dy*5; p.x=Math.max(40,Math.min(2400,p.x)); p.y=Math.max(40,Math.min(1600,p.y));
-    socket.emit('move',{x:p.x,y:p.y});
-  }
-  requestAnimationFrame(draw);
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ // map besar bebas kelana 2400x1600
+ ctx.fillStyle='#14532d';ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.save();ctx.translate(-cam.x,-cam.y);
+ ctx.fillStyle='#16a34a';for(let i=0;i<2400;i+=80)for(let j=0;j<1600;j+=80)if((i+j)%160==0)ctx.fillRect(i,j,40,40);
+ ctx.font='42px Arial';ctx.textAlign='center';
+ for(let i=0;i<30;i++){ctx.fillText('🌲',(i*170)%2400,(i*130)%1600);ctx.fillText('🌳',(i*220)%2400,(i*170)%1600);}
+ ctx.fillText('🏰',2200,200);ctx.fillText('🏠',500,400);ctx.fillText('🏠',900,600);
+ // SPAWN buatan pemain
+ spawns.forEach(s=>{ctx.font='36px Arial';ctx.fillText('📍',s.x,s.y);ctx.fillStyle='white';ctx.font='bold 12px Arial';ctx.fillText(s.name,s.x,s.y-25);ctx.fillStyle='black';});
+ // NPC
+ npcs.forEach(n=>{ctx.font='48px Arial';ctx.fillText(n.name.split(' ')[0],n.x,n.y);ctx.fillStyle='white';ctx.font='bold 13px Arial';ctx.fillText(n.name,n.x,n.y-30);ctx.fillStyle='black';});
+ // MONSTER
+ monsters.forEach(m=>{ctx.font='52px Arial';let em=m.name.includes('Slime')?'🟢':m.name.includes('Goblin')?'👺':m.name.includes('Wolf')?'🐺':'👹';ctx.fillText(em,m.x,m.y);ctx.fillStyle='white';ctx.font='bold 12px Arial';ctx.fillText(m.name,m.x,m.y-32);ctx.fillStyle='red';ctx.fillRect(m.x-28,m.y-28,56*(m.hp/m.maxHp),6);ctx.fillStyle='black';});
+ // BOSS
+ if(boss){ctx.font='110px Arial';ctx.fillText('🐉',boss.x,boss.y);ctx.fillStyle='white';ctx.font='bold 16px Arial';ctx.fillText('BOSS DRAGON',boss.x,boss.y-70);}
+ // PLAYER LAIN + KAMU
+ Object.values(players).forEach(p=>drawChibi(p.x,p.y,p,p.id==socket.id));
+ ctx.restore();
+ // cek NPC deket
+ let me=players[socket.id];if(me){npcs.forEach(n=>{if(Math.hypot(me.x-n.x,me.y-n.y)<90)document.getElementById('chatTxt').textContent=n.name+': '+n.msg;});}
+ // gerak bebas
+ if(me){let dx=joyPos.x,dy=joyPos.y;if(keys['w']||keys['arrowup'])dy=-1;if(keys['s']||keys['arrowdown'])dy=1;if(keys['a']||keys['arrowleft'])dx=-1;if(keys['d']||keys['arrowright'])dx=1;me.x+=dx*5;me.y+=dy*5;me.x=Math.max(40,Math.min(2400,me.x));me.y=Math.max(40,Math.min(1600,me.y));socket.emit('move',{x:me.x,y:me.y});}
+ requestAnimationFrame(draw);
 }
 draw();
 </script></body></html>
