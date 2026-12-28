@@ -1,37 +1,77 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MMORPG HD - Desa Dawn</title><script src="/socket.io/socket.io.js"></script><style>
-body{margin:0;overflow:hidden;background:#000;font-family:Arial;color:white}canvas{display:block}
-.panel{position:absolute;background:rgba(20,15,5,.88);border:2px solid #92400e;border-radius:10px;padding:8px;z-index:5}
-#hud{top:8px;left:8px;width:260px}#bossHud{top:8px;left:50%;transform:translateX(-50%);width:420px;text-align:center}
-.bar{height:14px;background:#1f2937;border-radius:8px;overflow:hidden;margin:3px 0}.fill{height:100%}
-#minimap{top:8px;right:8px;width:160px;height:160px;padding:4px;text-align:center}
-#skillbar{bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:8px}
-.skill{width:54px;height:54px;background:#1f2937;border:2px solid #92400e;border-radius:10px;text-align:center;font-size:22px}
-#chatBox{bottom:85px;left:8px;width:320px;height:110px;font-size:12px}
-#quest{top:150px;left:8px;width:230px;font-size:13px}
-button{background:#facc15;border:none;padding:7px 12px;border-radius:8px;font-weight:bold;cursor:pointer}
-input,select{padding:8px;border-radius:8px;margin:4px 0;width:180px}
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>MMORPG HD - Desa Dawn</title><script src="/socket.io/socket.io.js"></script><style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#000;font-family:Arial,sans-serif;color:white;-webkit-user-select:none;user-select:none}
+canvas{display:block}
+.panel{background:linear-gradient(180deg,rgba(30,20,8,.92),rgba(15,10,4,.92));border:2px solid #b45309;border-radius:14px;padding:8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.15)}
+/* HUD PLAYER KIRI ATAS */
+#hud{position:absolute;top:10px;left:10px;width:285px;z-index:5}
+#hud .row{display:flex;gap:10px;align-items:center}
+#avatar{width:56px;height:56px;border-radius:50%;border:3px solid #facc15;background:radial-gradient(circle at 35% 30%,#fde68a,#92400e);display:flex;align-items:center;justify-content:center;font-size:30px;position:relative;flex-shrink:0}
+#lvlBadge{position:absolute;bottom:-6px;right:-6px;background:#dc2626;border:2px solid white;border-radius:50%;width:24px;height:24px;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center}
+#infoNama{font-weight:bold;font-size:16px;color:#fde68a;text-shadow:0 2px 0 #000}
+#classTxt{font-size:11px;color:#93c5fd}
+.bar{height:13px;background:#111827;border:1px solid #000;border-radius:20px;overflow:hidden;margin-top:4px;position:relative}
+.bar .fill{height:100%;transition:width .2s}
+.bar span{position:absolute;inset:0;font-size:10px;font-weight:bold;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 2px #000}
+#goldTxt{font-size:12px;color:#facc15;margin-top:4px}
+/* BOSS TENGAH ATAS */
+#bossHud{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:min(460px,52vw);text-align:center;z-index:5}
+#bossHud b{color:#fca5a5;letter-spacing:1px;text-shadow:0 2px 0 #000}
+#bossBarWrap{height:16px;background:#111827;border-radius:20px;overflow:hidden;border:1px solid #7f1d1d;margin-top:4px;position:relative}
+#bossBar{height:100%;background:linear-gradient(90deg,#ef4444,#f97316);transition:width .2s}
+#bossHp{position:absolute;inset:0;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center}
+/* MINIMAP KANAN ATAS */
+#minimap{position:absolute;top:10px;right:10px;width:168px;text-align:center;z-index:5;padding:6px}
+#mini{width:150px;height:110px;border-radius:12px;border:2px solid #92400e;background:#14532d}
+#coords{font-size:11px;color:#fde68a;margin-top:3px}
+#minimap button{font-size:11px;padding:4px 8px;margin-top:4px}
+/* QUEST KIRI */
+#quest{position:absolute;top:150px;left:10px;width:235px;font-size:13px;z-index:5}
+#quest b{color:#facc15}
+/* CHAT KIRI BAWAH */
+#chatBox{position:absolute;bottom:88px;left:10px;width:330px;max-width:46vw;height:118px;font-size:12px;z-index:5;display:flex;flex-direction:column}
+#chatTxt{flex:1;overflow:hidden;line-height:1.35}
+#chatRow{display:flex;gap:6px;margin-top:6px}
+#chatInput{flex:1;padding:7px 9px;border-radius:10px;border:1px solid #92400e;background:#111827;color:white;outline:none}
+/* SKILLBAR TENGAH BAWAH */
+#skillbar{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:6;padding:8px}
+.skill{width:56px;height:56px;background:radial-gradient(circle at 35% 30%,#374151,#111827);border:2px solid #92400e;border-radius:12px;text-align:center;font-size:23px;line-height:1;cursor:pointer;position:relative;box-shadow:0 3px 0 #000}
+.skill small{font-size:10px;color:#fde68a;font-weight:bold}
+.skill:active{transform:translateY(2px)}
+/* JOYSTICK + ATTACK */
+#joy{position:absolute;bottom:92px;left:18px;width:112px;height:112px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);border-radius:50%;z-index:5}
+#joyBtn{position:absolute;bottom:108px;left:34px;width:80px;height:80px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),rgba(255,255,255,.35));border-radius:50%;z-index:6;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+#atkBtn{position:absolute;bottom:88px;right:18px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f87171,#991b1b);color:white;z-index:6;border:3px solid white;font-weight:bold;font-size:13px;box-shadow:0 5px 0 #450a0a}
+#atkBtn:active{transform:translateY(3px)}
+button{background:linear-gradient(180deg,#fde047,#eab308);border:none;padding:7px 12px;border-radius:10px;font-weight:bold;cursor:pointer;color:#451a03;box-shadow:0 3px 0 #854d0e}
+button:active{transform:translateY(2px);box-shadow:none}
+input{padding:9px;border-radius:10px;margin:4px 0;width:200px;border:1px solid #92400e;background:#111827;color:white}
 #login{position:absolute;inset:0;background:radial-gradient(circle,#312e81,#000);display:flex;align-items:center;justify-content:center;z-index:20}
-#login div{background:#0f172a;padding:22px;border-radius:18px;text-align:center;border:3px solid gold}
-.charPick{display:inline-block;width:95px;margin:5px;padding:8px;border:3px solid #475569;border-radius:12px;cursor:pointer;background:#1e293b}
+#loginBox{background:#0f172a;padding:22px;border-radius:20px;text-align:center;border:3px solid gold;max-width:92vw}
+.charPick{display:inline-block;width:92px;margin:5px;padding:10px 6px;border:3px solid #475569;border-radius:14px;cursor:pointer;background:#1e293b}
 .charPick.sel{border-color:gold;background:#713f12}
-#atkBtn{position:absolute;bottom:85px;right:20px;width:90px;height:90px;border-radius:50%;background:red;color:white;z-index:6;border:3px solid white}
-#joy{position:absolute;bottom:90px;left:20px;width:110px;height:110px;background:rgba(255,255,255,.15);border-radius:50%;z-index:5}
-#joyBtn{position:absolute;bottom:105px;left:35px;width:80px;height:80px;background:rgba(255,255,255,.4);border-radius:50%;z-index:6}
+@media(max-width:700px){#hud{width:230px}#bossHud{width:44vw;top:118px}#quest{display:none}#chatBox{width:250px;height:92px;bottom:150px}#minimap{width:132px}#mini{width:118px;height:88px}.skill{width:48px;height:48px;font-size:20px}}
 </style></head><body>
 
-<div id="login"><div><h1 style="color:gold">⚔️ DESA DAWN ⚔️</h1>
-<div class="charPick sel" onclick="pickChar(this,'Knight')">🛡️<br><b>KNIGHT</b></div>
-<div class="charPick" onclick="pickChar(this,'Mage')">🔮<br><b>MAGE</b></div>
-<div class="charPick" onclick="pickChar(this,'Archer')">🏹<br><b>ARCHER</b></div>
-<div class="charPick" onclick="pickChar(this,'Assassin')">🗡️<br><b>ASSASSIN</b></div><br>
+<div id="login"><div id="loginBox"><h1 style="color:gold;margin:4px 0">⚔️ DESA DAWN ⚔️</h1><p style="color:#cbd5e1;font-size:13px;margin:4px 0 10px">Pilih karakter kamu</p>
+<div class="charPick sel" onclick="pickChar(this,'Knight')">🛡️<br><b>KNIGHT</b><br><small>Tank</small></div>
+<div class="charPick" onclick="pickChar(this,'Mage')">🔮<br><b>MAGE</b><br><small>Magic</small></div>
+<div class="charPick" onclick="pickChar(this,'Archer')">🏹<br><b>ARCHER</b><br><small>Jarak Jauh</small></div>
+<div class="charPick" onclick="pickChar(this,'Assassin')">🗡️<br><b>ASSASSIN</b><br><small>Cepat</small></div><br>
 <input id="nama" value="mumu"><br>
-<button onclick="mulai()" style="font-size:17px">▶ MASUK DESA</button></div></div>
+<button onclick="mulai()" style="font-size:17px;padding:10px 22px">▶ MASUK DESA</button></div></div>
 
-<div id="hud" class="panel"><div style="display:flex;gap:8px"><div style="font-size:36px">🧑‍🎤</div><div style="flex:1"><b id="infoNama">-</b><div class="bar"><div id="hpBar" class="fill" style="background:#ef4444;width:100%"></div></div><div class="bar"><div id="expBar" class="fill" style="background:#3b82f6;width:100%"></div></div><span id="infoLvl">Lv.1</span> | 💰 <span id="gold">414K</span></div></div></div>
-<div id="quest" class="panel"><b>📜 QUEST</b><br><span id="questTxt">Bunuh Goblin 0/3</span></div>
-<div id="bossHud" class="panel"><b style="color:#fca5a5">🐉 DARK DRAGON</b><div class="bar"><div id="bossBar" class="fill" style="background:#ef4444;width:100%"></div></div><span id="bossHp"></span></div>
-<div id="minimap" class="panel"><b>🗺️ DESA DAWN</b><canvas id="mini" width="150" height="110" style="background:#14532d;border-radius:8px"></canvas><div id="coords">1200,650</div><button onclick="buatSpawn()" style="font-size:11px">📍 BUAT SPAWN</button></div>
-<div id="chatBox" class="panel"><div id="chatTxt" style="height:70px;overflow:hidden;font-size:12px"></div><input id="chatInput" placeholder="Ketik chat... Enter" style="width:210px;padding:6px"><button onclick="kirimChat()">Kirim</button></div>
+<div id="hud" class="panel"><div class="row"><div id="avatar">🧑‍🎤<div id="lvlBadge">1</div></div><div style="flex:1"><div id="infoNama">-</div><div id="classTxt">Knight</div>
+<div class="bar"><div id="hpBar" class="fill" style="background:linear-gradient(90deg,#ef4444,#f87171);width:100%"></div><span id="hpTxt">300/300</span></div>
+<div class="bar"><div id="expBar" class="fill" style="background:linear-gradient(90deg,#3b82f6,#60a5fa);width:100%"></div><span id="expTxt">0/100 EXP</span></div>
+<div id="goldTxt">💰 <span id="gold">414K</span> &nbsp; ⭐ <span id="infoLvl">Lv.1</span></div></div></div></div>
+
+<div id="quest" class="panel"><b>📜 QUEST AKTIF</b><br><span id="questTxt">Bunuh Goblin 0/3</span><br><small style="color:#a5b4fc">Hadiah: 500 EXP + 10K Gold</small></div>
+
+<div id="bossHud" class="panel"><b>🐉 DARK DRAGON</b><div id="bossBarWrap"><div id="bossBar" style="width:100%"></div><span id="bossHp">5000/5000</span></div></div>
+
+<div id="minimap" class="panel"><b style="color:#fde68a;font-size:12px">🗺️ DESA DAWN</b><canvas id="mini" width="150" height="110"></canvas><div id="coords">1200,650</div><button onclick="buatSpawn()">📍 BUAT SPAWN</button></div>
+
+<div id="chatBox" class="panel"><div id="chatTxt"></div><div id="chatRow"><input id="chatInput" placeholder="Ketik chat... Enter"><button onclick="kirimChat()">Kirim</button></div></div>
 
 <div id="skillbar" class="panel">
 <div class="skill" onclick="skill('fire')">🔮<br><small>1</small></div>
@@ -48,56 +88,49 @@ input,select{padding:8px;border-radius:8px;margin:4px 0;width:180px}
 const socket=io();const canvas=document.getElementById('game');const ctx=canvas.getContext('2d');canvas.width=innerWidth;canvas.height=innerHeight;
 const mini=document.getElementById('mini').getContext('2d');
 let players={},monsters=[],boss={},npcs=[],spawns=[],chat=[],keys={},joyPos={x:0,y:0},cam={x:0,y:0},myClass='Knight';
-let imgs={},cache={},particles=[],dmgNums=[],shake=0,walkTime=0,atkAnim=0,hitFlash={};
+let imgs={},cache={},particles=[],dmgNums=[],shake=0,walkTime=0,atkAnim=0,hitFlash={},lastMove=0,lastDir=1;
 ['knight','mage','archer','assassin','slime','goblin','wolf','orc','boss','npc1'].forEach(n=>{imgs[n]=new Image();imgs[n].src=n+'.png';});
-
-function getTransparent(img){
- if(cache[img.src]) return cache[img.src];
- try{
-  let c=document.createElement('canvas');let cropH=img.naturalHeight*0.88;
-  c.width=img.naturalWidth;c.height=cropH;let x=c.getContext('2d');
-  x.drawImage(img,0,0,img.naturalWidth,cropH,0,0,img.naturalWidth,cropH);
-  let d=x.getImageData(0,0,c.width,c.height),p=d.data;
-  for(let i=0;i<p.length;i+=4){let r=p[i],g=p[i+1],b=p[i+2];if(r<40&&g<40&&b<40)p[i+3]=0;else if(r>235&&g>235&&b>235)p[i+3]=0;else if(r>200&&g>200&&b>200&&(r-g)<15&&(g-b)<15)p[i+3]=0;}
-  x.putImageData(d,0,0);cache[img.src]=c;return c;
- }catch(e){return img;}
-}
-function pickChar(el,c){document.querySelectorAll('.charPick').forEach(e=>e.classList.remove('sel'));el.classList.add('sel');myClass=c;}
+function getTransparent(img){if(cache[img.src])return cache[img.src];try{let c=document.createElement('canvas');let cropH=img.naturalHeight*0.88;c.width=img.naturalWidth;c.height=cropH;let x=c.getContext('2d');x.drawImage(img,0,0,img.naturalWidth,cropH,0,0,img.naturalWidth,cropH);let d=x.getImageData(0,0,c.width,c.height),p=d.data,w=c.width,h=c.height;let bgR=p[0],bgG=p[1],bgB=p[2];let visited=new Uint8Array(w*h),stack=[[0,0],[w-1,0],[0,h-1],[w-1,h-1]];while(stack.length){let [px,py]=stack.pop();let idx=py*w+px;if(visited[idx])continue;visited[idx]=1;let i=idx*4;let diff=Math.abs(p[i]-bgR)+Math.abs(p[i+1]-bgG)+Math.abs(p[i+2]-bgB);if(diff<90){p[i+3]=0;if(px>0)stack.push([px-1,py]);if(px<w-1)stack.push([px+1,py]);if(py>0)stack.push([px,py-1]);if(py<h-1)stack.push([px,py+1]);}}x.putImageData(d,0,0);cache[img.src]=c;return c;}catch(e){return img;}}
+function pickChar(el,c){document.querySelectorAll('.charPick').forEach(e=>e.classList.remove('sel'));el.classList.add('sel');myClass=c;document.getElementById('classTxt').textContent=c;}
 function mulai(){let d={name:document.getElementById('nama').value||'Player',charClass:myClass,skin:'#dc2626',weapon:myClass=='Mage'?'🔮':myClass=='Archer'?'🏹':myClass=='Assassin'?'🗡️':'⚔️'};socket.emit('join',d);document.getElementById('login').style.display='none';}
-socket.on('update',d=>{players=d.players;monsters=d.monsters;boss=d.boss;npcs=d.npcs;spawns=d.spawns;chat=d.chat||[];let p=players[socket.id];if(p){document.getElementById('infoNama').textContent=p.name;document.getElementById('infoLvl').textContent='Lv.'+p.level;document.getElementById('hpBar').style.width=(p.hp/p.maxHp*100)+'%';document.getElementById('expBar').style.width=(p.exp/p.expNext*100)+'%';document.getElementById('questTxt').textContent='Bunuh Goblin '+p.quest+'/3';document.getElementById('coords').textContent=Math.floor(p.x)+','+Math.floor(p.y);cam.x=p.x-canvas.width/2;cam.y=p.y-canvas.height/2;}if(boss){document.getElementById('bossBar').style.width=(boss.hp/boss.maxHp*100)+'%';document.getElementById('bossHp').textContent=boss.hp+'/'+boss.maxHp;}document.getElementById('chatTxt').innerHTML=chat.slice(-6).join('<br>');});
-function spawnParticles(x,y,color,n=14){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-0.5)*8,vy:(Math.random()-0.7)*8,life:30,color,size:Math.random()*6+3});}
-function addDmg(x,y,txt,color='#facc15'){dmgNums.push({x,y,txt,color,life:40,vy:-2});}
-function skill(t){let me=players[socket.id];if(!me)return;socket.emit('skill',t);atkAnim=12;if(t=='fire'){spawnParticles(me.x+30,me.y-20,'#f97316',24);shake=8;addDmg(me.x,me.y-70,'🔥 FIRE!','#fb923c');}if(t=='heal'){spawnParticles(me.x,me.y-30,'#22c55e',20);addDmg(me.x,me.y-70,'+300 HP','#4ade80');}if(t=='dash'){for(let i=0;i<10;i++)particles.push({x:me.x-i*12,y:me.y,vx:0,vy:0,life:18,color:'#93c5fd',size:10});}}
+socket.on('update',d=>{players=d.players;monsters=d.monsters;boss=d.boss;npcs=d.npcs;spawns=d.spawns;chat=d.chat||[];let p=players[socket.id];if(p){document.getElementById('infoNama').textContent=p.name;document.getElementById('infoLvl').textContent='Lv.'+p.level;document.getElementById('lvlBadge').textContent=p.level;document.getElementById('hpBar').style.width=(p.hp/p.maxHp*100)+'%';document.getElementById('hpTxt').textContent=Math.floor(p.hp)+'/'+p.maxHp;document.getElementById('expBar').style.width=(p.exp/p.expNext*100)+'%';document.getElementById('expTxt').textContent=Math.floor(p.exp)+'/'+p.expNext+' EXP';document.getElementById('questTxt').textContent='Bunuh Goblin '+p.quest+'/3';document.getElementById('coords').textContent=Math.floor(p.x)+','+Math.floor(p.y);cam.x=p.x-canvas.width/2;cam.y=p.y-canvas.height/2;}if(boss){document.getElementById('bossBar').style.width=(boss.hp/boss.maxHp*100)+'%';document.getElementById('bossHp').textContent=Math.floor(boss.hp)+'/'+boss.maxHp;}document.getElementById('chatTxt').innerHTML=chat.slice(-6).join('<br>');});
+function spawnParticles(x,y,color,n=12){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-0.5)*6,vy:(Math.random()-0.7)*6,life:24,color,size:Math.random()*5+2});}
+function addDmg(x,y,txt,color='#facc15'){dmgNums.push({x,y,txt,color,life:36,vy:-2});}
+function skill(t){let me=players[socket.id];if(!me)return;socket.emit('skill',t);atkAnim=14;if(t=='fire'){spawnParticles(me.x+30,me.y-20,'#f97316',20);shake=6;addDmg(me.x,me.y-70,'🔥 FIRE!','#fb923c');}if(t=='heal'){spawnParticles(me.x,me.y-30,'#22c55e',16);addDmg(me.x,me.y-70,'+300 HP','#4ade80');}if(t=='dash'){for(let i=0;i<8;i++)particles.push({x:me.x-i*12,y:me.y,vx:0,vy:0,life:14,color:'#93c5fd',size:9});}}
 function buatSpawn(){let p=players[socket.id];if(p){let n=prompt('Nama Spawn?','Spawn '+p.name);socket.emit('createSpawn',{x:p.x,y:p.y,name:n});}}
 function kirimChat(){let v=document.getElementById('chatInput').value;if(v)socket.emit('chat',v);document.getElementById('chatInput').value='';}
 document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key=='Enter')kirimChat();});
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==' '){socket.emit('attack');atkAnim=14;let me=players[socket.id];if(me){monsters.forEach(m=>{if(Math.hypot(me.x-m.x,me.y-m.y)<120){hitFlash[m.id]=10;spawnParticles(m.x,m.y-10,'#facc15',12);addDmg(m.x,m.y-60,'-'+me.atk,'#f87171');}});spawnParticles(me.x+28,me.y-10,'#fff',8);shake=3;}}if(e.key.toLowerCase()=='q')skill('heal');if(e.key.toLowerCase()=='e')skill('fire');if(e.key.toLowerCase()=='r')skill('dash');});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==' '){socket.emit('attack');atkAnim=14;let me=players[socket.id];if(me){monsters.forEach(m=>{if(Math.hypot(me.x-m.x,me.y-m.y)<120){hitFlash[m.id]=8;spawnParticles(m.x,m.y-10,'#facc15',10);addDmg(m.x,m.y-60,'-'+me.atk,'#f87171');}});spawnParticles(me.x+28,me.y-10,'#fff',6);shake=2;}}if(e.key.toLowerCase()=='q')skill('heal');if(e.key.toLowerCase()=='e')skill('fire');if(e.key.toLowerCase()=='r')skill('dash');});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-document.getElementById('atkBtn').onclick=()=>{socket.emit('attack');atkAnim=14;let me=players[socket.id];if(me)spawnParticles(me.x+28,me.y-10,'#fff',10);};
-let jb=document.getElementById('joyBtn');jb.addEventListener('touchmove',e=>{let t=e.touches[0];joyPos.x=(t.clientX-75)/50;joyPos.y=(t.clientY-(innerHeight-125))/50;});jb.addEventListener('touchend',()=>joyPos={x:0,y:0});
+document.getElementById('atkBtn').onclick=()=>{socket.emit('attack');atkAnim=14;let me=players[socket.id];if(me)spawnParticles(me.x+28,me.y-10,'#fff',8);};
+let jb=document.getElementById('joyBtn');jb.addEventListener('touchmove',e=>{let t=e.touches[0];joyPos.x=(t.clientX-75)/50;joyPos.y=(t.clientY-(innerHeight-125))/50;if(joyPos.x>0.2)lastDir=1;if(joyPos.x<-0.2)lastDir=-1;});jb.addEventListener('touchend',()=>joyPos={x:0,y:0});
 canvas.addEventListener('click',e=>{let wx=e.clientX+cam.x,wy=e.clientY+cam.y;spawns.forEach(s=>{if(Math.hypot(wx-s.x,wy-s.y)<50)socket.emit('teleport',{x:s.x,y:s.y});});});
-
-function drawPNG(x,y,p,imgName,fallback,size=68,isMoving=false,isMe=false){
- let img=imgs[imgName];
- ctx.save();ctx.translate(x,y);
- let bob=isMoving?Math.abs(Math.sin(walkTime*0.25))*6:Math.sin(Date.now()*0.003)*1.5;
- let tilt=isMoving?Math.sin(walkTime*0.25)*0.12:0;
- let lunge=(isMe&&atkAnim>0)?Math.sin((14-atkAnim)/14*Math.PI)*18:0;
- ctx.translate(lunge,-bob);ctx.rotate(tilt);
- ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,32+bob,size/2,9,0,0,7);ctx.fill();
+function drawPNG(x,y,p,imgName,fallback,size=64,isMoving=false,isMe=false){
+ let img=imgs[imgName];ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,28,size/2.2,8,0,0,7);ctx.fill();
+ let bob=isMoving?Math.abs(Math.sin(walkTime*0.22))*3:Math.sin(Date.now()*0.002)*0.6;
+ let tilt=isMoving?Math.sin(walkTime*0.22)*0.08:0;
+ let squash=isMoving?1+Math.sin(walkTime*0.22)*0.04:1;
+ let lunge=(isMe&&atkAnim>0)?Math.sin((14-atkAnim)/14*Math.PI)*14*lastDir:0;
+ ctx.translate(lunge,-bob);ctx.rotate(tilt);ctx.scale(1,squash);
  if(img && img.complete && img.naturalWidth>0){
    let clean=getTransparent(img);
    if(p&&hitFlash[p.id]>0){ctx.filter='brightness(2) hue-rotate(-30deg) saturate(3)';}
-   ctx.drawImage(clean,-size/2,-size*0.7,size,size);ctx.filter='none';
-   if(isMe&&atkAnim>0){ctx.save();ctx.translate(22,-8);ctx.rotate((14-atkAnim)*0.3-1);ctx.font='28px Arial';ctx.textAlign='center';ctx.fillText(p.weapon||'⚔️',14,0);ctx.restore();ctx.font='24px Arial';ctx.fillText('💥',28,-18);}
- } else {ctx.font=size*0.7+'px Arial';ctx.textAlign='center';ctx.fillText(fallback,0,10);}
+   ctx.drawImage(clean,-size/2,-size*0.55,size,size);ctx.filter='none';
+   if(p && p.weapon){
+     let swing=isMoving?Math.sin(walkTime*0.22)*0.35:Math.sin(Date.now()*0.002)*0.1;
+     let hitSwing=(isMe&&atkAnim>0)?((14-atkAnim)*0.45-2.2):0;
+     ctx.save();ctx.translate(lastDir*18,-10);ctx.scale(lastDir,1);ctx.rotate(swing+hitSwing);
+     ctx.font=(isMe&&atkAnim>0)?'30px Arial':'22px Arial';ctx.textAlign='center';ctx.fillText(p.weapon,12,0);ctx.restore();
+     if(isMe&&atkAnim>0){ctx.font='24px Arial';ctx.fillText('💥',lastDir*28,-18);}
+   }
+ } else {ctx.font=size*0.6+'px Arial';ctx.textAlign='center';ctx.fillText(fallback,0,10);}
  ctx.restore();
- if(p){ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(0,0,0,.8)';ctx.fillRect(-55,-68,110,18);ctx.fillStyle='white';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText(p.name+' Lv.'+(p.level||1),0,-54);ctx.fillStyle='#111';ctx.fillRect(-25,-48,50,7);ctx.fillStyle='#22c55e';ctx.fillRect(-24,-47,48*((p.hp||100)/(p.maxHp||100)),5);ctx.restore();}
+ if(p){ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(0,0,0,.8)';ctx.fillRect(-55,-66,110,18);ctx.fillStyle='white';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText(p.name+' Lv.'+(p.level||1),0,-52);ctx.fillStyle='#111';ctx.fillRect(-25,-46,50,7);ctx.fillStyle='#22c55e';ctx.fillRect(-24,-45,48*((p.hp||100)/(p.maxHp||100)),5);ctx.restore();}
 }
-function drawChar(x,y,p,isMoving){let isMe=p.id==socket.id;if(p.charClass=='Mage')drawPNG(x,y,p,'mage','🔮',68,isMoving,isMe);else if(p.charClass=='Archer')drawPNG(x,y,p,'archer','🏹',68,isMoving,isMe);else if(p.charClass=='Assassin')drawPNG(x,y,p,'assassin','🗡️',68,isMoving,isMe);else drawPNG(x,y,p,'knight','🛡️',68,isMoving,isMe);}
-function drawMonster(m){let name=m.name.toLowerCase();let imgName=name.includes('slime')?'slime':name.includes('goblin')?'goblin':name.includes('wolf')?'wolf':'orc';let fb=name.includes('slime')?'🟢':name.includes('goblin')?'👺':name.includes('wolf')?'🐺':'👹';let fakeP={name:m.name,level:1,hp:m.hp,maxHp:m.maxHp,id:m.id};if(hitFlash[m.id]>0)hitFlash[m.id]--;drawPNG(m.x,m.y,fakeP,imgName,fb,52,true,false);}
+function drawChar(x,y,p,isMoving){let isMe=p.id==socket.id;if(p.charClass=='Mage')drawPNG(x,y,p,'mage','🔮',64,isMoving,isMe);else if(p.charClass=='Archer')drawPNG(x,y,p,'archer','🏹',64,isMoving,isMe);else if(p.charClass=='Assassin')drawPNG(x,y,p,'assassin','🗡️',64,isMoving,isMe);else drawPNG(x,y,p,'knight','🛡️',64,isMoving,isMe);}
+function drawMonster(m){let name=m.name.toLowerCase();let imgName=name.includes('slime')?'slime':name.includes('goblin')?'goblin':name.includes('wolf')?'wolf':'orc';let fb=name.includes('slime')?'🟢':name.includes('goblin')?'👺':name.includes('wolf')?'🐺':'👹';let fakeP={name:m.name,level:1,hp:m.hp,maxHp:m.maxHp,id:m.id};if(hitFlash[m.id]>0)hitFlash[m.id]--;drawPNG(m.x,m.y,fakeP,imgName,fb,48,true,false);}
 function drawHouse(x,y,roof){ctx.save();ctx.translate(x,y);ctx.fillStyle='#92400e';ctx.fillRect(-45,-10,90,55);ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(-55,-10);ctx.lineTo(0,-45);ctx.lineTo(55,-10);ctx.closePath();ctx.fill();ctx.fillStyle='#451a03';ctx.fillRect(-12,15,24,30);ctx.fillStyle='#fde68a';ctx.fillRect(-32,5,16,16);ctx.fillRect(18,5,16,16);ctx.restore();}
-
 function draw(){
  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#65a30d';ctx.fillRect(0,0,canvas.width,canvas.height);
  let sx=shake?(Math.random()-0.5)*shake:0,sy=shake?(Math.random()-0.5)*shake:0;if(shake>0)shake*=0.85;if(shake<0.5)shake=0;
@@ -109,13 +142,13 @@ function draw(){
  drawHouse(500,400,'#1e40af');drawHouse(900,300,'#1e40af');drawHouse(1700,400,'#b91c1c');drawHouse(800,900,'#1e40af');drawHouse(1800,900,'#b91c1c');drawHouse(1200,200,'#1e40af');
  ctx.font='38px Arial';ctx.textAlign='center';for(let i=0;i<30;i++)ctx.fillText('🌲',(i*170)%2400,(i*130)%1600);
  spawns.forEach(s=>{ctx.font='36px Arial';ctx.fillText('📍',s.x,s.y);ctx.fillStyle='white';ctx.font='bold 12px Arial';ctx.fillText(s.name,s.x,s.y-25);ctx.fillStyle='black';});
- npcs.forEach(n=>{drawPNG(n.x,n.y,null,'npc1',n.name.split(' ')[0],52,false,false);ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(n.x-70,n.y-48,140,16);ctx.fillStyle='white';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.fillText(n.name,n.x,n.y-36);});
+ npcs.forEach(n=>{drawPNG(n.x,n.y,null,'npc1',n.name.split(' ')[0],48,false,false);ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(n.x-70,n.y-46,140,16);ctx.fillStyle='white';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.fillText(n.name,n.x,n.y-34);});
  monsters.forEach(m=>drawMonster(m));
- if(boss)drawPNG(boss.x,boss.y,null,'boss','🐉',110,false,false);
- particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.3;p.life--;ctx.fillStyle=p.color;ctx.globalAlpha=p.life/30;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,7);ctx.fill();ctx.globalAlpha=1;});
- dmgNums=dmgNums.filter(d=>d.life>0);dmgNums.forEach(d=>{d.y+=d.vy;d.life--;ctx.font='bold 18px Arial';ctx.textAlign='center';ctx.strokeStyle='black';ctx.lineWidth=3;ctx.strokeText(d.txt,d.x,d.y);ctx.fillStyle=d.color;ctx.fillText(d.txt,d.x,d.y);});
+ if(boss)drawPNG(boss.x,boss.y,null,'boss','🐉',100,false,false);
+ particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.25;p.life--;ctx.fillStyle=p.color;ctx.globalAlpha=p.life/24;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,7);ctx.fill();ctx.globalAlpha=1;});
+ dmgNums=dmgNums.filter(d=>d.life>0);dmgNums.forEach(d=>{d.y+=d.vy;d.life--;ctx.font='bold 17px Arial';ctx.textAlign='center';ctx.strokeStyle='black';ctx.lineWidth=3;ctx.strokeText(d.txt,d.x,d.y);ctx.fillStyle=d.color;ctx.fillText(d.txt,d.x,d.y);});
  let me=players[socket.id];let isMoving=false;
- if(me){let dx=joyPos.x,dy=joyPos.y;if(keys['w']||keys['arrowup'])dy=-1;if(keys['s']||keys['arrowdown'])dy=1;if(keys['a']||keys['arrowleft'])dx=-1;if(keys['d']||keys['arrowright'])dx=1;if(dx||dy){isMoving=true;walkTime+=2;me.x+=dx*5;me.y+=dy*5;me.x=Math.max(40,Math.min(2400,me.x));me.y=Math.max(40,Math.min(1600,me.y));socket.emit('move',{x:me.x,y:me.y});if(Math.random()<0.3)particles.push({x:me.x+(Math.random()-0.5)*20,y:me.y+28,vx:0,vy:0.5,life:12,color:'#a3a380',size:4});}}
+ if(me){let dx=joyPos.x,dy=joyPos.y;if(keys['w']||keys['arrowup'])dy=-1;if(keys['s']||keys['arrowdown'])dy=1;if(keys['a']||keys['arrowleft'])dx=-1;if(keys['d']||keys['arrowright'])dx=1;if(dx>0.2)lastDir=1;if(dx<-0.2)lastDir=-1;if(dx||dy){isMoving=true;walkTime+=1.6;me.x+=dx*4.2;me.y+=dy*4.2;me.x=Math.max(40,Math.min(2400,me.x));me.y=Math.max(40,Math.min(1600,me.y));if(Date.now()-lastMove>50){lastMove=Date.now();socket.emit('move',{x:me.x,y:me.y});}if(Math.random()<0.2)particles.push({x:me.x+(Math.random()-0.5)*16,y:me.y+26,vx:0,vy:0.4,life:10,color:'#a3a380',size:3});}}
  Object.values(players).forEach(p=>drawChar(p.x,p.y,p,p.id==socket.id?isMoving:false));
  ctx.restore();
  mini.fillStyle='#14532d';mini.fillRect(0,0,150,110);mini.fillStyle='#d6c08a';mini.fillRect(0,45,150,15);mini.fillRect(70,0,15,110);
