@@ -1,52 +1,151 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<title>Game MMORPG Kamu</title>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MMORPG HD</title>
 <script src="/socket.io/socket.io.js"></script>
 <style>
-body{margin:0;font-family:Arial;background:#87CEEB;overflow:hidden}
-#uiTop{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between}
-.box{background:rgba(0,0,0,0.7);color:white;padding:8px 12px;border-radius:10px}
-#bar{width:200px;height:10px;background:#333;border-radius:5px}
-#fill{height:100%;width:40%;background:#4CAF50;border-radius:5px}
-#stats{position:absolute;bottom:80px;left:10px;background:rgba(0,0,0,0.7);color:white;padding:10px;border-radius:10px}
-#chatBox{position:absolute;bottom:10px;left:10px;right:10px;display:flex;gap:5px}
-input{flex:1;padding:10px;border-radius:10px;border:none}
-button{padding:10px 15px;border-radius:10px;border:none;background:#FF9800;color:white;font-weight:bold}
+body{margin:0;overflow:hidden;background:#000;font-family:Arial;color:white}
 canvas{display:block}
-</style>
-</head>
-<body>
-<div id="uiTop">
-<div class="box">Bayar Rumah Sakit<br><div id="bar"><div id="fill"></div></div> 2000/5000 - 4 Hari</div>
-<div class="box">💎 12</div>
+.panel{position:absolute;background:rgba(0,0,0,.75);border:2px solid gold;border-radius:14px;padding:10px;backdrop-filter:blur(4px)}
+#hud{top:10px;left:10px;width:220px}
+#bossHud{top:10px;left:50%;transform:translateX(-50%);width:420px;text-align:center}
+.bar{height:16px;background:#1f2937;border-radius:10px;overflow:hidden;border:1px solid #fff3}
+.fill{height:100%;transition:.2s}
+#settingHud{top:10px;right:10px}
+button{background:linear-gradient(#facc15,#eab308);border:none;padding:9px 16px;border-radius:10px;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 #854d0e}
+button:active{transform:translateY(3px);box-shadow:none}
+input,select{padding:9px;border-radius:10px;margin:5px 0;width:190px;border:none}
+#login{position:absolute;inset:0;background:radial-gradient(circle,#1e3a8a,#000);display:flex;align-items:center;justify-content:center;z-index:20}
+#login div{background:rgba(15,23,42,.95);padding:28px;border-radius:20px;text-align:center;border:3px solid gold;box-shadow:0 0 40px gold}
+#atkBtn{position:absolute;bottom:25px;right:25px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,#ef4444,#991b1b);color:white;font-size:20px;border:3px solid white}
+#joy{position:absolute;bottom:20px;left:20px;width:120px;height:120px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.5);border-radius:50%}
+#joyBtn{position:absolute;bottom:40px;left:40px;width:80px;height:80px;background:rgba(255,255,255,.4);border-radius:50%}
+</style></head><body>
+
+<div id="login"><div>
+<h1 style="color:gold;text-shadow:0 0 20px gold">⚔️ MMORPG HD ⚔️</h1>
+<input id="nama" placeholder="Nama Karakter" value="Knight"><br>
+<select id="kelas"><option>Knight 🛡️</option><option>Mage 🔮</option><option>Archer 🏹</option><option>Assassin 🗡️</option></select><br>
+<label>Warna Armor: <input type="color" id="warna" value="#3b82f6" style="width:60px;height:40px"></label><br>
+<select id="senjata"><option>⚔️ Pedang Api</option><option>🔥 Tongkat Api</option><option>🏹 Busur Emas</option><option>🗡️ Belati Bayangan</option></select><br>
+<select id="mount"><option>🐎 Kuda</option><option>🐉 Naga Mini</option><option>🦄 Unicorn</option><option>🚶 Jalan Kaki</option></select><br>
+<button onclick="mulai()" style="font-size:18px">▶ MAIN SEKARANG</button>
+</div></div>
+
+<div id="hud" class="panel">
+<b id="infoNama">-</b>
+<div class="bar"><div id="hpBar" class="fill" style="background:linear-gradient(90deg,#22c55e,#86efac);width:100%"></div></div>
+<div class="bar"><div id="expBar" class="fill" style="background:linear-gradient(90deg,#3b82f6,#93c5fd);width:0%"></div></div>
+<span id="infoLvl">Lv.1</span> | <span id="infoKill">Kill:0</span><br>
+<span style="font-size:12px">Potion: <span id="potion">5</span> 🧪 [Tekan Q]</span>
 </div>
-<div id="stats">Kesehatan: 80 ❤️<br>Reputasi: 50 ⭐<br>Kekuatan: 30 💪</div>
+
+<div id="bossHud" class="panel"><b style="color:#fca5a5;font-size:18px;text-shadow:0 0 10px red">🐉 DARK DRAGON - BOSS</b><div class="bar" style="height:20px"><div id="bossBar" class="fill" style="background:linear-gradient(90deg,#ef4444,#f97316);width:100%"></div></div><span id="bossHp"></span></div>
+
+<div id="settingHud" class="panel">
+<b>⚙️ SETTING HUD</b><br>
+Ukuran: <input type="range" id="sizeHud" min="70" max="140" value="100" style="width:110px"><br>
+Transparan: <input type="range" id="opHud" min="30" max="100" value="85" style="width:110px"><br>
+<button onclick="toggleHud('hud')">HP</button>
+<button onclick="toggleHud('bossHud')">BOSS</button>
+<button onclick="toggleHud('settingHud')">SETTING</button>
+</div>
+
 <canvas id="game"></canvas>
-<div id="chatBox"><input id="chatInput" placeholder="Ketik chat..."><button onclick="sendChat()">Kirim</button></div>
+<div id="joy"></div><div id="joyBtn"></div>
+<button id="atkBtn">⚔️<br>ATTACK</button>
+
 <script>
-const socket = io();
-const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
-canvas.width = innerWidth; canvas.height = innerHeight;
-let myName = prompt('Nama karakter kamu?');
-let me = {x:400,y:300};
-let players = {};
-socket.emit('join',{name:myName});
-socket.on('updatePlayers',(data)=>{players=data;draw();});
-socket.on('chat',(data)=>{alert(data.name+': '+data.msg);});
-function draw(){
-ctx.fillStyle='#87CEEB';ctx.fillRect(0,0,canvas.width,canvas.height);
-ctx.fillStyle='#90EE90';ctx.fillRect(0,300,canvas.width,canvas.height);
-ctx.fillStyle='#555';ctx.fillRect(0,450,canvas.width,100);
-for(let id in players){let p=players[id];ctx.fillStyle=id===socket.id?'#FF5722':'#2196F3';ctx.beginPath();ctx.arc(p.x,p.y,20,0,Math.PI*2);ctx.fill();ctx.fillStyle='white';ctx.font='14px Arial';ctx.fillText(p.name,p.x-20,p.y-25);}
+const socket=io(); const canvas=document.getElementById('game'); const ctx=canvas.getContext('2d');
+canvas.width=innerWidth; canvas.height=innerHeight;
+let players={},monsters=[],boss={},me=null,keys={},joyPos={x:0,y:0},cam={x:0,y:0},potion=5,shake=0;
+
+function mulai(){
+  let data={name:document.getElementById('nama').value||'Player',charClass:document.getElementById('kelas').value,skin:document.getElementById('warna').value,weapon:document.getElementById('senjata').value,mount:document.getElementById('mount').value};
+  socket.emit('join',data); document.getElementById('login').style.display='none'; me=data;
 }
-let keys={};
-onkeydown=e=>keys[e.key]=true;
-onkeyup=e=>keys[e.key]=false;
-setInterval(()=>{if(keys['ArrowUp']||keys['w'])me.y-=5;if(keys['ArrowDown']||keys['s'])me.y+=5;if(keys['ArrowLeft']||keys['a'])me.x-=5;if(keys['ArrowRight']||keys['d'])me.x+=5;socket.emit('move',me);},50);
-function sendChat(){let msg=document.getElementById('chatInput').value;socket.emit('chat',msg);document.getElementById('chatInput').value='';}
-</script>
-</body>
-</html>
+socket.on('update',d=>{players=d.players;monsters=d.monsters;boss=d.boss;
+  let p=players[socket.id]; if(p){me=p;
+    document.getElementById('infoNama').textContent=p.name+' - '+p.charClass;
+    document.getElementById('infoLvl').textContent='Lv.'+p.level+' EXP:'+p.exp+'/'+p.expNext;
+    document.getElementById('infoKill').textContent='Kill:'+p.kills;
+    document.getElementById('hpBar').style.width=(p.hp/p.maxHp*100)+'%';
+    document.getElementById('expBar').style.width=(p.exp/p.expNext*100)+'%';
+    document.getElementById('potion').textContent=potion;
+  }
+  if(boss){document.getElementById('bossBar').style.width=(boss.hp/boss.maxHp*100)+'%';document.getElementById('bossHp').textContent=boss.hp+' / '+boss.maxHp;}
+});
+document.getElementById('sizeHud').oninput=e=>document.getElementById('hud').style.transform=`scale(${e.target.value/100})`;
+document.getElementById('opHud').oninput=e=>document.querySelectorAll('.panel').forEach(el=>el.style.opacity=e.target.value/100);
+function toggleHud(id){let el=document.getElementById(id);el.style.display=el.style.display=='none'?'block':'none';}
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true; if(e.key==' ') socket.emit('attack'); if(e.key.toLowerCase()=='q'&&potion>0){potion--; socket.emit('heal');}});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.getElementById('atkBtn').onclick=()=>{socket.emit('attack'); shake=8;};
+let joyBtn=document.getElementById('joyBtn');
+joyBtn.addEventListener('touchmove',e=>{let t=e.touches[0]; joyPos.x=(t.clientX-80)/50; joyPos.y=(t.clientY-(innerHeight-80))/50;});
+joyBtn.addEventListener('touchend',()=>{joyPos={x:0,y:0}; joyBtn.style.left='40px'; joyBtn.style.bottom='40px';});
+
+function drawMap(){
+  // rumput HD gradient
+  let g=ctx.createLinearGradient(0,0,0,canvas.height); g.addColorStop(0,'#15803d'); g.addColorStop(1,'#14532d'); ctx.fillStyle=g; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#16a34a'; for(let i=0;i<canvas.width;i+=80) for(let j=0;j<canvas.height;j+=80) if((i+j)%160==0) ctx.fillRect(i,j,40,40);
+  // danau, jalan, pohon, batu, rumah
+  ctx.fillStyle='#0ea5e9'; ctx.beginPath(); ctx.ellipse(300,200,120,50,0,0,7); ctx.fill(); ctx.fillStyle='#38bdf8'; ctx.beginPath(); ctx.ellipse(300,195,90,35,0,0,7); ctx.fill();
+  ctx.fillStyle='#78716c'; ctx.fillRect(0,canvas.height/2-30,canvas.width,60);
+  ctx.font='42px Arial'; ctx.textAlign='center';
+  for(let i=0;i<25;i++){ ctx.fillText('🌲',(i*170)%canvas.width,(i*130)%canvas.height); ctx.fillText('🌳',(i*220+80)%canvas.width,(i*170+60)%canvas.height); }
+  ctx.font='36px Arial'; ctx.fillText('🏠',200,150); ctx.fillText('🏰',canvas.width-200,180); ctx.fillText('🪨',400,canvas.height-150); ctx.fillText('🌸',600,300);
+}
+
+function drawMonster(m){
+  ctx.save(); ctx.shadowColor='black'; ctx.shadowBlur=15; ctx.shadowOffsetY=8;
+  ctx.font=(m.radius*2.2)+'px Arial'; ctx.textAlign='center';
+  let emoji = m.name.includes('Slime')?'🟢':m.name.includes('Goblin')?'👺':m.name.includes('Wolf')?'🐺':'👹';
+  if(m.name.includes('Slime')) emoji='🟢';
+  ctx.fillText(emoji,m.x,m.y+20);
+  ctx.restore();
+  ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(m.x-32,m.y-m.radius-28,64,10);
+  ctx.fillStyle='#ef4444'; ctx.fillRect(m.x-30,m.y-m.radius-26,60*(m.hp/m.maxHp),6);
+  ctx.fillStyle='white'; ctx.font='bold 13px Arial'; ctx.fillText(m.name,m.x,m.y-m.radius-32);
+}
+
+function drawPlayer(p){
+  // shadow
+  ctx.fillStyle='rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(p.x,p.y+28,26,10,0,0,7); ctx.fill();
+  // mount
+  if(p.mount) {ctx.font='34px Arial'; ctx.textAlign='center'; ctx.fillText(p.mount.split(' ')[0],p.x,p.y+18);}
+  // badan armor HD
+  let grad=ctx.createLinearGradient(p.x-20,p.y-25,p.x+20,p.y+25); grad.addColorStop(0,p.skin); grad.addColorStop(1,'#111827');
+  ctx.fillStyle=grad; ctx.beginPath(); ctx.roundRect(p.x-20,p.y-22,40,48,12); ctx.fill();
+  ctx.strokeStyle='gold'; ctx.lineWidth=2; ctx.stroke();
+  // kepala
+  ctx.font='36px Arial'; ctx.textAlign='center'; ctx.fillText('🧑‍🎤',p.x,p.y-8);
+  // senjata
+  ctx.font='26px Arial'; ctx.fillText(p.weapon.split(' ')[0],p.x+28,p.y+5);
+  // nama + level
+  ctx.fillStyle='rgba(0,0,0,.6)'; let txt=p.name+' Lv.'+p.level; let w=ctx.measureText(txt).width+16;
+  ctx.fillRect(p.x-w/2,p.y-62,w,18);
+  ctx.fillStyle='white'; ctx.font='bold 13px Arial'; ctx.fillText(txt,p.x,p.y-48);
+  // hp bar
+  ctx.fillStyle='#111'; ctx.fillRect(p.x-26,p.y-42,52,7); ctx.fillStyle='#22c55e'; ctx.fillRect(p.x-25,p.y-41,50*(p.hp/p.maxHp),5);
+}
+
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(shake>0){ctx.save(); ctx.translate(Math.random()*shake-shake/2,Math.random()*shake-shake/2); shake*=0.9;}
+  drawMap();
+  monsters.forEach(drawMonster);
+  if(boss && boss.hp){ ctx.save(); ctx.shadowColor='red'; ctx.shadowBlur=30; ctx.font='130px Arial'; ctx.textAlign='center'; ctx.fillText('🐉',boss.x,boss.y+40); ctx.restore(); }
+  Object.values(players).forEach(drawPlayer);
+  if(shake>0) ctx.restore();
+
+  let p=players[socket.id];
+  if(p && me){
+    let dx=joyPos.x, dy=joyPos.y;
+    if(keys['w']||keys['arrowup']) dy=-1; if(keys['s']||keys['arrowdown']) dy=1; if(keys['a']||keys['arrowleft']) dx=-1; if(keys['d']||keys['arrowright']) dx=1;
+    p.x+=dx*5; p.y+=dy*5; p.x=Math.max(40,Math.min(2400,p.x)); p.y=Math.max(40,Math.min(1600,p.y));
+    socket.emit('move',{x:p.x,y:p.y});
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+</script></body></html>
